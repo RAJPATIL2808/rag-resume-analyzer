@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resume Analysis | AI Resume Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/result.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- Header -->
+    <header class="topbar">
+
+        <div class="brand">
+            <div class="logo">AI</div>
+            <div>
+                <h2>Resume Analyzer</h2>
+                <span>RAG Powered</span>
+            </div>
+        </div>
+
+        <a href="/" class="back-btn">
+            ← Analyze Another
+        </a>
+
+    </header>
+
+
+    <!-- Hero -->
+    <section class="hero">
+
+        <div class="small-badge">
+            ✨ AI Analysis Complete
+        </div>
+
+        <h1>Your Resume <span>Analysis</span></h1>
+
+        <p>
+            Here is how well your resume matches the job description.
+        </p>
+
+    </section>
+
+
+    <!-- Score Cards -->
+    <section class="score-grid">
+
+        <!-- ATS -->
+        <div class="score-card">
+
+            <div class="score-info">
+                <span class="icon">🎯</span>
+
+                <div>
+                    <h3>ATS Score</h3>
+                    <p>Resume compatibility</p>
+                </div>
+            </div>
+
+            <div class="score-circle"
+                 style="--score: {{ analysis.ats_score }}">
+
+                <div class="circle-content">
+                    <strong>{{ analysis.ats_score }}</strong>
+                    <span>/100</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Match -->
+        <div class="score-card">
+
+            <div class="score-info">
+                <span class="icon">📊</span>
+
+                <div>
+                    <h3>Resume Match</h3>
+                    <p>Job description match</p>
+                </div>
+            </div>
+
+            <div class="score-circle"
+                 style="--score: {{ analysis.resume_match_score }}">
+
+                <div class="circle-content">
+                    <strong>{{ analysis.resume_match_score }}</strong>
+                    <span>/100</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Skills Section -->
+    <section class="skills-grid">
+
+        <!-- Matched Skills -->
+        <div class="content-card">
+
+            <div class="section-heading">
+                <div class="heading-icon matched-icon">✓</div>
+
+                <div>
+                    <h2>Matched Skills</h2>
+                    <p>Skills found in your resume</p>
+                </div>
+            </div>
+
+            <div class="skills">
+
+                {% if analysis.matched_skills %}
+
+                    {% for skill in analysis.matched_skills %}
+
+                        <span class="skill matched">
+                            ✓ {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">
+                        No matched skills found.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Missing Skills -->
+        <div class="content-card">
+
+            <div class="section-heading">
+                <div class="heading-icon missing-icon">!</div>
+
+                <div>
+                    <h2>Missing Skills</h2>
+                    <p>Skills you may need to improve</p>
+                </div>
+            </div>
+
+            <div class="skills">
+
+                {% if analysis.missing_skills %}
+
+                    {% for skill in analysis.missing_skills %}
+
+                        <span class="skill missing">
+                            + {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">
+                        Great! No major missing skills detected.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- AI Feedback -->
+    <section class="feedback-card">
+
+        <div class="feedback-header">
+
+            <div class="robot">
+                🤖
+            </div>
+
+            <div>
+                <h2>AI Feedback</h2>
+                <p>Personalized suggestions for your resume</p>
+            </div>
+
+        </div>
+
+        <div class="feedback-text">
+
+            {{ analysis.ai_feedback }}
+
+        </div>
+
+    </section>
+
+
+    <!-- Bottom CTA -->
+    <section class="cta">
+
+        <h2>Want to analyze another resume?</h2>
+
+        <p>
+            Compare your resume with another job description.
+        </p>
+
+        <a href="/" class="analyze-btn">
+            ✨ Analyze Another Resume →
+        </a>
+
+    </section>
+
+
+    <footer>
+        Built with Flask • ChromaDB • Gemini • RAG
+    </footer>
+
+</div>
+
+</body>
+</html>

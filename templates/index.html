@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+
+            <div class="logo">
+                <span class="logo-icon">AI</span>
+                <span>Resume Analyzer</span>
+            </div>
+
+            <div class="badge">
+                RAG Powered
+            </div>
+
+        </header>
+
+
+        <!-- Hero Section -->
+        <section class="hero">
+
+            <div class="hero-badge">
+                ✨ AI-Powered Resume Analysis
+            </div>
+
+            <h1>
+                Analyze Your Resume
+                <span>Smarter.</span>
+            </h1>
+
+            <p>
+                Upload your resume and job description to get
+                AI-powered ATS scoring, skill matching and
+                personalized feedback.
+            </p>
+
+        </section>
+
+
+        <!-- Main Form -->
+        <form
+            id="resumeForm"
+            action="/upload"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <!-- Resume Upload -->
+            <div class="card upload-card">
+
+                <div class="card-title">
+
+                    <span>📄</span>
+
+                    <div>
+                        <h2>Upload Resume</h2>
+                        <p>PDF format only</p>
+                    </div>
+
+                </div>
+
+
+                <label for="resume" class="upload-box">
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h3>Choose your resume</h3>
+
+                    <p>
+                        Click here to upload your PDF
+                    </p>
+
+                    <span class="browse">
+                        Browse File
+                    </span>
+
+                    <input
+                        type="file"
+                        id="resume"
+                        name="resume"
+                        accept=".pdf"
+                        required
+                    >
+
+                </label>
+
+
+                <div id="file-name" class="file-name"></div>
+
+            </div>
+
+
+            <!-- Job Description -->
+            <div class="card">
+
+                <div class="card-title">
+
+                    <span>💼</span>
+
+                    <div>
+                        <h2>Job Description</h2>
+
+                        <p>
+                            Paste the job description you're applying for
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <textarea
+                    name="job_description"
+                    id="job_description"
+                    placeholder="Paste job description here..."
+                    required
+                ></textarea>
+
+
+                <div class="character-count">
+                    <span id="char-count">0</span> characters
+                </div>
+
+            </div>
+
+
+            <!-- Analyze Button -->
+            <button
+                type="submit"
+                class="analyze-btn"
+                id="analyzeBtn"
+            >
+
+                <span>✨</span>
+
+                <span id="buttonText">
+                    Analyze Resume
+                </span>
+
+                <span id="buttonArrow">
+                    →
+                </span>
+
+            </button>
+
+
+            <!-- Loading Box -->
+            <div
+                id="loadingBox"
+                class="loading-box"
+            >
+
+                <div class="spinner"></div>
+
+                <h3>
+                    AI is analyzing your resume...
+                </h3>
+
+                <p>
+                    Extracting resume information, creating embeddings,
+                    retrieving relevant chunks and generating AI feedback.
+                </p>
+
+                <div class="loading-steps">
+
+                    <div class="loading-step">
+                        <span>✓</span>
+                        Reading Resume
+                    </div>
+
+                    <div class="loading-step">
+                        <span>✓</span>
+                        Creating Embeddings
+                    </div>
+
+                    <div class="loading-step">
+                        <span>✓</span>
+                        Searching Relevant Information
+                    </div>
+
+                    <div class="loading-step">
+                        <span>🤖</span>
+                        Gemini AI Analysis
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+
+        <!-- Features -->
+        <section class="features">
+
+            <div class="feature">
+
+                <span>🎯</span>
+
+                <h3>
+                    ATS Score
+                </h3>
+
+                <p>
+                    Check resume compatibility
+                </p>
+
+            </div>
+
+
+            <div class="feature">
+
+                <span>🔍</span>
+
+                <h3>
+                    Skill Matching
+                </h3>
+
+                <p>
+                    Find matched & missing skills
+                </p>
+
+            </div>
+
+
+            <div class="feature">
+
+                <span>🤖</span>
+
+                <h3>
+                    AI Feedback
+                </h3>
+
+                <p>
+                    Get personalized suggestions
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            Built with Flask • ChromaDB • Gemini • RAG
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        /* --------------------------------
+           Resume File Name
+        -------------------------------- */
+
+        const resumeInput =
+            document.getElementById("resume");
+
+        const fileName =
+            document.getElementById("file-name");
+
+
+        resumeInput.addEventListener(
+            "change",
+            function () {
+
+                if (this.files.length > 0) {
+
+                    fileName.innerHTML =
+                        "✓ " + this.files[0].name;
+
+                } else {
+
+                    fileName.innerHTML = "";
+
+                }
+
+            }
+        );
+
+
+        /* --------------------------------
+           Job Description Character Count
+        -------------------------------- */
+
+        const jobDescription =
+            document.getElementById("job_description");
+
+        const charCount =
+            document.getElementById("char-count");
+
+
+        jobDescription.addEventListener(
+            "input",
+            function () {
+
+                charCount.textContent =
+                    this.value.length;
+
+            }
+        );
+
+
+        /* --------------------------------
+           Loading Animation
+        -------------------------------- */
+
+        const form =
+            document.getElementById("resumeForm");
+
+        const analyzeBtn =
+            document.getElementById("analyzeBtn");
+
+        const buttonText =
+            document.getElementById("buttonText");
+
+        const buttonArrow =
+            document.getElementById("buttonArrow");
+
+        const loadingBox =
+            document.getElementById("loadingBox");
+
+
+        form.addEventListener(
+            "submit",
+            function () {
+
+                /*
+                 Prevent multiple clicks
+                */
+                analyzeBtn.disabled = true;
+
+
+                /*
+                 Change button
+                */
+                buttonText.textContent =
+                    "Analyzing Resume...";
+
+                buttonArrow.textContent =
+                    "⏳";
+
+
+                /*
+                 Show loading section
+                */
+                loadingBox.style.display =
+                    "block";
+
+
+                /*
+                 Scroll smoothly to loading box
+                */
+                setTimeout(function () {
+
+                    loadingBox.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+
+                }, 100);
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
